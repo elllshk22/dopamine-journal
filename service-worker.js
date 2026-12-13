@@ -1,1 +1,32 @@
-const C='dopamine-local-v3';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon.svg','./storage.js'])).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===self.location.origin)e.respondWith(fetch(e.request).catch(()=>caches.match(e.request).then(r=>r||Response.error())))})
+const CACHE = 'dopamine-local-v7';
+const ASSETS = [
+  './', './index.html', './manifest.json', './icon.svg', './storage.js',
+  './journal-db.js', './ledger.js', './dreams-ui.js', './habits.js'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(key => key.startsWith('dopamine-local-') && key !== CACHE)
+    .map(key => caches.delete(key)))));
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(caches.open(CACHE).then(async cache => {
+      const home = await cache.match('./index.html');
+      return home || fetch(request);
+    }));
+    return;
+  }
+  event.respondWith(caches.open(CACHE).then(async cache => {
+    const cached = await cache.match(request);
+    return cached || fetch(request);
+  }));
+});

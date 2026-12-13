@@ -16,13 +16,14 @@ function functionSource(name) {
   return html.slice(start, i);
 }
 function context(state) {
-  const ctx = { s: state, iso: d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-') };
+  const ctx = { JournalLedger:require("../ledger.js"), JournalHabits:require("../habits.js"), s: state, iso: d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-') };
   vm.createContext(ctx);
   vm.runInContext(['total', 'scheduled'].map(functionSource).join('\n'), ctx);
   return ctx;
 }
 test('balance counts completed rewards and subtracts purchases', () => {
   const c = context({tasks:{'2026-12-01':[{done:true,earned:100},{done:false,earned:50}]},wishes:[{bought:'2026-12-01',paid:30},{paid:10}]});
+  c.JournalLedger.reconcile(c.s,'2026-12-01',() => 'Задача');
   assert.equal(c.total(), 70);
 });
 test('existing habit scheduling respects weekdays and rest', () => {

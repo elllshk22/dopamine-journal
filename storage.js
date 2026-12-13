@@ -14,6 +14,20 @@
       if (!isObject(day)) throw new Error('Некорректная запись дня: ' + date);
     }
     if (data.wishes.some(x => !isObject(x)) || data.expenses.some(x => !isObject(x))) throw new Error('Некорректные данные покупок или расходов.');
+    if (data.ledger !== undefined) {
+      const {ledger} = data;
+      const validEntries = Array.isArray(ledger?.entries) && ledger.entries.every(entry =>
+        isObject(entry) && Number.isSafeInteger(entry.amount) && typeof entry.date === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(entry.date) && typeof entry.description === 'string' && typeof entry.kind === 'string'
+      );
+      const validLinks = isObject(ledger?.links) && Object.entries(ledger.links).every(([id, entry]) =>
+        /^record-\d+$/.test(id) && isObject(entry) && Number.isSafeInteger(entry.amount) &&
+        typeof entry.kind === 'string' && typeof entry.description === 'string'
+      );
+      if (!validEntries || !validLinks || !Number.isSafeInteger(ledger.next) || ledger.next < 0) {
+        throw new Error('В копии повреждён журнал копилки.');
+      }
+    }
     return data;
   }
   function parse(raw) { return validate(JSON.parse(raw)); }
