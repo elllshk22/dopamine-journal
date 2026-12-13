@@ -20,24 +20,10 @@ function openDay(day = new Date()) {
 
 function openReflection(day) {
   const key = iso(day);
-  editor('Вечерняя запись', (form, close) => {
-    const current = s.days[key] || {};
-    const values = {};
-    for (const [name,label] of [['joy','Радость дня'],['proud','Чем я горжусь'],['hard','Что было трудно'],['tomorrow','Что хочу завтра']]) {
-      const row = el('label',label);
-      const input = el('textarea');
-      input.value = current[name] || '';
-      values[name] = input;
-      row.append(input);
-      form.append(row);
-    }
-    submit(form,'Сохранить',() => {
-      const entry = s.days[key] ??= {};
-      for (const [name,input] of Object.entries(values)) entry[name] = input.value;
-      save();
-      close();
-      render();
-    });
+  editor('Вечерняя запись', form => {
+    form.className = 'reflection-form';
+    form.onsubmit = event => event.preventDefault();
+    reflectionFields(form,s.days[key] ??= {});
   });
 }
 
@@ -95,7 +81,7 @@ function renderToday() {
     if (card === 'mood') {
       const row = el('div');
       row.className = 'home-moods';
-      for (const [emoji,label] of homeMoods) {
+      for (const [emoji,label] of homeMoods.slice(0,4)) {
         const button = btn(emoji,() => {
           (s.days[key] ??= {}).mood = emoji;
           save();

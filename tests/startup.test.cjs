@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = name => fs.readFileSync(path.join(__dirname,'..',name),'utf8');
 
-test('restores saved timer and supports a task lifecycle from Today', async () => {
+test('restores timer, manages tasks and shows diary entries with legacy and new photos', async () => {
   const box = vm.createContext({console,Date,JSON});
   vm.runInContext(`
     class Element {
@@ -19,6 +19,7 @@ test('restores saved timer and supports a task lifecycle from Today', async () =
       }
       get firstElementChild() { return this.children[0]; }
       append(...nodes) { this.children.push(...nodes); }
+      insertBefore(node,reference) { this.children.splice(this.children.indexOf(reference),0,node); }
       prepend(...nodes) { this.children.unshift(...nodes); }
       replaceChildren(...nodes) { this.children = nodes; }
       setAttribute() {}
@@ -36,7 +37,7 @@ test('restores saved timer and supports a task lifecycle from Today', async () =
     const confirm = () => true;
     function descendants(node) { return [node,...node.children.flatMap(descendants)]; }
   `,box);
-  for (const name of ['storage.js','journal-db.js','ledger.js','habits.js','dreams-ui.js','today.js','tasks-ui.js','planner-ui.js','habit-ui.js']) {
+  for (const name of ['storage.js','journal-db.js','ledger.js','habits.js','dreams-ui.js','today.js','tasks-ui.js','planner-ui.js','habit-ui.js','diary-ui.js']) {
     vm.runInContext(source(name),box,{filename:name});
   }
   const inline = source('index.html').match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -71,9 +72,44 @@ test('restores saved timer and supports a task lifecycle from Today', async () =
       const earned = later.earned;
       const moved = transferTask(later,next,iso(day));
       const movedAgain = transferTask(later,next,iso(day));
-      return [header,s.days[iso(day)].mood,focusEnd,restored.name,restored.done,s.taskTrash.length,
-        matching.length,earned,moved,movedAgain,tasks(day).length];
+      go('Запись дня');
+      const currentEntry = s.days[iso(day)];
+      const happy = descendants(nodes.main).find(node => node.dataset?.mood === '🥰');
+      happy.onclick();
+      currentEntry.fatigue = 5;
+      currentEntry.joy = 'Разговор с близкими';
+      currentEntry.photo = 'data:image/png;base64,abc';
+      currentEntry.photos = [{src:'data:image/png;base64,xyz',caption:'Вечер'}];
+      go('Воспоминания');
+      const memory = descendants(nodes.main).some(node => node.textContent === currentEntry.joy);
+      const photos = descendants(nodes.main).filter(node => node.tagName === 'img').length;
+      return [header,currentEntry.mood,focusEnd,tasks(day)[0].name,tasks(day)[0].done,s.taskTrash.length,
+        matching.length,earned,moved,movedAgain,tasks(day).length,currentEntry.fatigue,memory,photos];
     })()
   `,box);
-  assert.deepEqual([...result],['Привет, Эля','🥰',123,'Гитара',true,0,2,25,true,false,2]);
+  assert.deepEqual([...result],['Привет, Эля','🥰',123,'Гитара',true,0,2,25,true,false,2,5,true,2]);
+});
+
+test('photo loading falls back to browser image decoding and releases temporary URLs', async () => {
+  const box = vm.createContext({});
+  vm.runInContext(source('diary-ui.js'),box,{filename:'diary-ui.js'});
+  const result = await vm.runInContext(`
+    (async () => {
+      let released;
+      const canvas = {
+        getContext: () => ({drawImage(){}}),
+        toDataURL: () => 'data:image/jpeg;base64,abc'
+      };
+      globalThis.document = {createElement:()=>canvas};
+      globalThis.URL = {createObjectURL:()=> 'blob:local', revokeObjectURL:value=>{ released = value; }};
+      globalThis.createImageBitmap = async () => { throw Error('Unsupported decoder'); };
+      globalThis.Image = class {
+        constructor() { this.naturalWidth=1440; this.naturalHeight=720; }
+        set src(value) { this.onload(); }
+      };
+      const decoded = await photoData({});
+      return [decoded,canvas.width,canvas.height,released];
+    })()
+  `,box);
+  assert.deepEqual([...result],['data:image/jpeg;base64,abc',720,360,'blob:local']);
 });
