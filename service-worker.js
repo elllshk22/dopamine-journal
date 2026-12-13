@@ -1,7 +1,7 @@
-const CACHE = 'dopamine-local-v8';
+const CACHE = 'dopamine-local-v9';
 const ASSETS = [
   './', './index.html', './manifest.json', './icon.svg', './storage.js',
-  './journal-db.js', './ledger.js', './dreams-ui.js', './habits.js', './today.js', './theme.css'
+  './journal-db.js', './ledger.js', './dreams-ui.js', './habits.js', './today.js', './tasks-ui.js', './theme.css'
 ];
 
 self.addEventListener('install', event => {

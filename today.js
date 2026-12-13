@@ -41,27 +41,6 @@ function openReflection(day) {
   });
 }
 
-function quickAdd(day) {
-  editor('Новая задача', (form, close) => {
-    const title = field(form,'Название','text');
-    title.required = true;
-    const time = field(form,'Время','time');
-    const reward = field(form,'Награда, ₽','number',0);
-    reward.min = '0';
-    const category = selectCategory();
-    const label = el('label','Сфера');
-    label.append(category);
-    form.append(label);
-    submit(form,'Добавить',() => {
-      if (!title.value.trim()) throw new Error('Введи название задачи.');
-      tasks(day).push({name:title.value.trim(),time:time.value,reward:Number(reward.value),category:category.value,done:false});
-      save();
-      close();
-      render();
-    });
-  });
-}
-
 function homeTask(item) {
   const label = el('label');
   label.className = 'home-task';
@@ -87,7 +66,7 @@ function renderToday() {
     cell.append(el('small',label),el('strong',value));
     indicators.append(cell);
   }
-  hero.append(indicators,btn('Добавить задачу',() => quickAdd(today)));
+  hero.append(indicators,btn('Добавить задачу',() => taskEditor(null,today)));
   const last = s.lastBackup;
   if (s.backupReminder !== 0 && (!last || last < iso(add(today,-(s.backupReminder || 7))))) {
     const reminder = section('Резервная копия');
