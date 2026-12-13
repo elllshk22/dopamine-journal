@@ -183,7 +183,8 @@ function plannerTaskRow(task,key,showDate,reorder) {
   check.checked = !!task.done;
   check.onchange = () => setTaskDone(task,check.checked);
   label.prepend(check);
-  const metadata = [showDate ? key : '',task.time,task.endTime,task.priority,
+  const linkedPlan = task.planRef && s[task.planRef.kind]?.find?.(item => item.id === task.planRef.id);
+  const metadata = [showDate ? key : '',linkedPlan?.name,task.time,task.endTime,task.priority,
     task.minutes ? task.minutes+' мин' : '',task.skipped ? 'Пропущено' : task.started && !task.done ? 'В процессе' : ''];
   if (Array.isArray(task.subtasks) && task.subtasks.length) {
     metadata.push('Подзадачи · '+task.subtasks.filter(item => item?.done).length+'/'+task.subtasks.length);

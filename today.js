@@ -97,7 +97,7 @@ function renderToday() {
     if (card === 'upcoming') {
       const planned = Object.entries(s.tasks).filter(([day]) => day > key).sort(([a],[b]) => a.localeCompare(b))
         .flatMap(([day,items]) => items.filter(item => !item.done && !item.skipped && !item.automatic).map(item => [day,taskName(item)]));
-      const goals = (s.goals || []).filter(goal => !goal.done).slice(0,3);
+      const goals = (s.goals || []).filter(goal => !goal.done && !['done','archived'].includes(goal.status)).slice(0,3);
       for (const [day,name] of planned.slice(0,3)) panel.append(btn(day+' · '+name,() => openDay(new Date(day+'T12:00:00'))));
       for (const goal of goals) panel.append(btn(goal.name,() => go('Цели')));
       if (!planned.length && !goals.length) panel.append(el('p','Ближайших задач и целей пока нет.'));

@@ -37,7 +37,7 @@ test('restores timer, manages tasks and shows diary entries with legacy and new 
     const confirm = () => true;
     function descendants(node) { return [node,...node.children.flatMap(descendants)]; }
   `,box);
-  for (const name of ['storage.js','journal-db.js','ledger.js','habits.js','dreams-ui.js','today.js','tasks-ui.js','planner-ui.js','habit-ui.js','diary-ui.js']) {
+  for (const name of ['storage.js','journal-db.js','ledger.js','habits.js','dreams-ui.js','today.js','tasks-ui.js','planner-ui.js','habit-ui.js','diary-ui.js','plans.js','plans-ui.js']) {
     vm.runInContext(source(name),box,{filename:name});
   }
   const inline = source('index.html').match(/<script>([\s\S]*?)<\/script>/)[1];

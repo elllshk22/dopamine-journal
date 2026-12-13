@@ -8,11 +8,11 @@ function choose(form, label, options, value) {
   return control;
 }
 
-function taskEditor(task, sourceDay = date) {
-  const item = task || {};
+function taskEditor(task, sourceDay = date, defaults = {}) {
+  const item = task || defaults;
   const oldKey = iso(sourceDay);
   editor(task ? 'Редактировать задачу' : 'Новая задача', (form, close) => {
-    const name = field(form,'Название','text',task ? taskName(task) : '');
+    const name = field(form,'Название','text',task ? taskName(task) : item.name);
     name.required = true;
     const description = field(form,'Описание','text',item.description);
     const day = field(form,'Дата','date',oldKey);
@@ -30,6 +30,7 @@ function taskEditor(task, sourceDay = date) {
     const statuses = [['planned','Запланировано'],['active','В процессе'],['done','Выполнено'],['skipped','Пропущено']];
     const state = choose(form,'Статус',statuses,item.done ? 'done' : item.skipped ? 'skipped' : item.started ? 'active' : 'planned');
     const comment = field(form,'Комментарий','text',item.note);
+    const readPlan = taskPlanControls(form,item.planRef);
     const subtaskList = el('div');
     subtaskList.append(el('h3','Подзадачи'));
     const inputs = [];
@@ -75,6 +76,9 @@ function taskEditor(task, sourceDay = date) {
         subtasks:inputs.map(entry => ({name:entry.text.value.trim(),done:entry.done.checked})).filter(entry => entry.name)
       });
       item.earned = item.done ? (earned ?? item.reward) : 0;
+      const planRef = readPlan();
+      if (planRef) item.planRef = planRef;
+      else delete item.planRef;
       if (newTask) tasks(newDay).push(item);
       save();
       close();
