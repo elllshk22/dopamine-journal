@@ -17,6 +17,7 @@ test('restores saved timer and supports a task lifecycle from Today', async () =
         this.dataset = {};
         this.classList = {add(){}};
       }
+      get firstElementChild() { return this.children[0]; }
       append(...nodes) { this.children.push(...nodes); }
       prepend(...nodes) { this.children.unshift(...nodes); }
       replaceChildren(...nodes) { this.children = nodes; }
@@ -35,7 +36,7 @@ test('restores saved timer and supports a task lifecycle from Today', async () =
     const confirm = () => true;
     function descendants(node) { return [node,...node.children.flatMap(descendants)]; }
   `,box);
-  for (const name of ['storage.js','journal-db.js','ledger.js','habits.js','dreams-ui.js','today.js','tasks-ui.js']) {
+  for (const name of ['storage.js','journal-db.js','ledger.js','habits.js','dreams-ui.js','today.js','tasks-ui.js','planner-ui.js','habit-ui.js']) {
     vm.runInContext(source(name),box,{filename:name});
   }
   const inline = source('index.html').match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -60,8 +61,19 @@ test('restores saved timer and supports a task lifecycle from Today', async () =
       deleteTask(task,day);
       go('Корзина задач');
       descendants(nodes.main).find(node => node.textContent === 'Восстановить').onclick();
-      return [header,s.days[iso(day)].mood,focusEnd,tasks(day)[0].name,tasks(day)[0].done,s.taskTrash.length];
+      const restored = tasks(day)[0];
+      const next = iso(add(day,1));
+      const later = {name:'Гитара вечером',category:'Хобби',reward:25};
+      s.tasks[next] = [later];
+      const matching = matchingTasks(iso(day),{scope:'all',query:'гИТара',sort:'name',status:''});
+      applyTaskStatus(later,'done');
+      applyTaskStatus(later,'done');
+      const earned = later.earned;
+      const moved = transferTask(later,next,iso(day));
+      const movedAgain = transferTask(later,next,iso(day));
+      return [header,s.days[iso(day)].mood,focusEnd,restored.name,restored.done,s.taskTrash.length,
+        matching.length,earned,moved,movedAgain,tasks(day).length];
     })()
   `,box);
-  assert.deepEqual([...result],['Привет, Эля','🥰',123,'Гитара',true,0]);
+  assert.deepEqual([...result],['Привет, Эля','🥰',123,'Гитара',true,0,2,25,true,false,2]);
 });

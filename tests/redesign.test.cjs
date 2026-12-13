@@ -85,3 +85,37 @@ test('future scheduling is idempotent and preserves manual, completed and past t
   assert.deepEqual(data.tasks['2026-12-12'],[past]);
   assert.equal(data.tasks['2026-12-16'].length,1);
 });
+
+test('weekly quota counts dates once and keeps the streak during an unfinished week', () => {
+  const data = journal();
+  const habit = {id:'gym',schedule:'weeklyQuota',quota:3,quotaSince:'2026-11-30'};
+  const done = {template:'gym',done:true};
+  for (const date of ['2026-11-30','2026-12-02','2026-12-04','2026-12-07']) data.tasks[date] = [done,done];
+  const wednesday = new Date(2026,11,9,10);
+  assert.equal(habits.quota(habit,wednesday,data).count,1);
+  assert.equal(habits.quota(habit,wednesday,data).goal,3);
+  assert.deepEqual(habits.history(habit,wednesday,data),{current:1,best:1});
+  assert.deepEqual(habits.history(habit,new Date(2026,11,14,10),data),{current:0,best:1});
+});
+
+test('quota starts partway through a period and full rest periods do not break a streak', () => {
+  const data = journal();
+  const habit = {id:'reading',schedule:'weeklyQuota',quota:4,quotaSince:'2026-12-05'};
+  const done = {template:'reading',done:true};
+  data.tasks['2026-12-05'] = [done];
+  data.tasks['2026-12-06'] = [done];
+  data.restHistory = [{from:'2026-12-07',to:'2026-12-13'}];
+  assert.equal(habits.quota(habit,new Date(2026,11,6,9),data).goal,2);
+  assert.equal(habits.quota(habit,new Date(2026,11,13,9),data).goal,0);
+  assert.deepEqual(habits.history(habit,new Date(2026,11,14,9),data),{current:1,best:1});
+});
+
+test('monthly quotas respect calendar boundaries', () => {
+  const data = journal();
+  const habit = {id:'read',schedule:'monthlyQuota',quota:8,quotaSince:'2026-02-26'};
+  const feb = habits.quota(habit,new Date(2026,1,28,8),data);
+  const mar = habits.quota(habit,new Date(2026,2,1,8),data);
+  assert.equal(feb.goal,3);
+  assert.equal(feb.through,'2026-02-28');
+  assert.equal(mar.goal,8);
+});

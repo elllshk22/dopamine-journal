@@ -70,6 +70,57 @@
     return changed;
   }
 
+  function quota(habit, date, data) {
+    const weekly = habit.schedule === 'weeklyQuota';
+    if (!weekly && habit.schedule !== 'monthlyQuota') return null;
+    const start = weekly ? offset(date,-(date.getDay()+6)%7) : new Date(date.getFullYear(),date.getMonth(),1,12);
+    const end = weekly ? offset(start,6) : new Date(date.getFullYear(),date.getMonth()+1,0,12);
+    const desired = Math.min(weekly ? 7 : 31,Math.max(1,Math.trunc(Number(habit.quota) || 1)));
+    const from = dayKey(start), through = dayKey(end);
+    const configured = habit.quotaSince || from;
+    const goal = Math.min(desired, Array.from({length:ordinal(end)-ordinal(start)+1},(_,i) => dayKey(offset(start,i)))
+      .filter(key => key >= configured && !onRest(data,key)).length);
+    let count = 0;
+    for (let cursor = start; cursor <= date && cursor <= end; cursor = offset(cursor,1)) {
+      const key = dayKey(cursor);
+      if (key >= configured && data.tasks[key]?.some(task => task.template === habit.id && task.done)) count++;
+    }
+    return {start,end,from,through,count,goal,weekly};
+  }
+
+  function onRest(data,key) {
+    return [data.rest,...(data.restHistory ?? [])].some(rest => rest?.from <= key && key <= rest?.to);
+  }
+
+  function history(habit, date, data) {
+    const progress = quota(habit,date,data);
+    const today = dayKey(date);
+    const occurrences = Object.entries(data.tasks).filter(([key,tasks]) => key <= today && tasks.some(task => task.template === habit.id)).sort(([a],[b]) => a.localeCompare(b));
+    if (progress) {
+      const first = habit.quotaSince || occurrences[0]?.[0] || progress.from;
+      const start = new Date(first+'T12:00:00');
+      if (!Number.isFinite(start.getTime())) return {current:0,best:0};
+      const rows = [];
+      let cursor = quota(habit,start,data).start;
+      while (dayKey(cursor) <= today) {
+        const window = quota(habit,cursor,data);
+        const period = quota(habit,window.from === progress.from ? date : window.end,data);
+        if (period.goal && (period.through < today || period.count >= period.goal)) {
+          rows.push({done:period.count >= period.goal});
+        }
+        cursor = offset(period.end,1);
+      }
+      return streak(rows);
+    }
+    const rows = [];
+    for (const [key,tasks] of occurrences) {
+      const entries = tasks.filter(task => task.template === habit.id);
+      const done = entries.some(task => task.done);
+      if (done || (key < today && !onRest(data,key))) rows.push({done});
+    }
+    return streak(rows);
+  }
+
   function streak(rows) {
     let current = 0, best = 0;
     for (const row of rows) {
@@ -79,7 +130,7 @@
     return {current,best};
   }
 
-  const api = {dayKey, offset, scheduled, prepare, streak};
+  const api = {dayKey, offset, scheduled, prepare, quota, history, onRest, streak};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.JournalHabits = api;
 })(globalThis);

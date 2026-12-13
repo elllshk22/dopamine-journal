@@ -62,14 +62,8 @@ function taskEditor(task, sourceDay = date) {
       if (end.value && (!time.value || end.value < time.value)) throw new Error('Конец должен быть позже времени начала.');
       const newDay = new Date(day.value+'T12:00:00');
       if (!Number.isFinite(newDay.getTime()) || iso(newDay) !== day.value) throw new Error('Укажи корректную дату.');
-      const newTask = !task || day.value !== oldKey;
-      if (task && day.value !== oldKey) {
-        suppressAutomatic(item,oldKey);
-        const previous = tasks(sourceDay);
-        const index = previous.indexOf(item);
-        if (index >= 0) previous.splice(index,1);
-        item.automatic = false;
-      }
+      const newTask = !task;
+      if (task && day.value !== oldKey) transferTask(item,oldKey,day.value);
       const earned = item.done && reward(item) === Number(points.value) ? item.earned : Number(points.value);
       Object.assign(item,{
         name:name.value.trim(),description:description.value,time:time.value,endTime:end.value,
@@ -104,11 +98,7 @@ function moveTask(task, sourceDay) {
     submit(form,'Перенести',() => {
       const next = new Date(target.value+'T12:00:00');
       if (!Number.isFinite(next.getTime()) || iso(next) !== target.value || target.value === oldKey) throw new Error('Выбери другую дату.');
-      suppressAutomatic(task,oldKey);
-      task.automatic = false;
-      const previous = tasks(sourceDay);
-      previous.splice(previous.indexOf(task),1);
-      tasks(next).push(task);
+      if (!transferTask(task,oldKey,target.value)) throw new Error('Задачу уже перенесли или удалили.');
       save();
       close();
       render();
@@ -129,13 +119,7 @@ function duplicateTask(task, day) {
 
 function deleteTask(task, day) {
   if (!confirm('Переместить задачу в корзину?')) return;
-  const key = iso(day);
-  const previous = tasks(day);
-  const index = previous.indexOf(task);
-  if (index < 0) return;
-  suppressAutomatic(task,key);
-  (s.taskTrash ??= []).push({task,key,index});
-  previous.splice(index,1);
+  if (!trashTask(task,iso(day))) return;
   save();
   render();
 }

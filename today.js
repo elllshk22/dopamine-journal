@@ -89,7 +89,8 @@ function renderToday() {
     if (card === 'habits') {
       const items = todayStats.ts.filter(item => item.template || Number.isInteger(item.i));
       for (const item of items) panel.append(homeTask(item));
-      if (!items.length) panel.append(el('p','На сегодня привычек по расписанию нет.'));
+      if (!items.length && !templates().some(habit => !habit.archived && JournalHabits.quota(habit,today,s))) panel.append(el('p','На сегодня привычек по расписанию нет.'));
+      showQuotaHabits(panel,today);
     }
     if (card === 'mood') {
       const row = el('div');
