@@ -40,6 +40,11 @@ function transferTask(task, oldKey, newKey) {
   const index = previous?.indexOf(task) ?? -1;
   if (index < 0 || oldKey === newKey) return false;
   suppressAutomatic(task,oldKey);
+  JournalCare.skip(s,task,oldKey);
+  if (task.careId) {
+    if (s.tasks[newKey]?.some(item => item.careId === task.careId)) delete task.careId;
+    else task.careManual = true;
+  }
   task.automatic = false;
   (s.tasks[newKey] ??= []).push(task);
   previous.splice(index,1);
@@ -51,6 +56,7 @@ function trashTask(task, key) {
   const index = previous?.indexOf(task) ?? -1;
   if (index < 0) return false;
   suppressAutomatic(task,key);
+  JournalCare.skip(s,task,key);
   (s.taskTrash ??= []).push({task,key,index});
   previous.splice(index,1);
   return true;

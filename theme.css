@@ -114,4 +114,11 @@ dialog textarea { width:100%; min-height:72px; }
 .meal-dish { background:var(--accent); border-radius:12px; padding:7px; margin:5px 0; }
 .meal-dish p { margin:0; }
 .meal-dish button { padding:5px 8px; }
+
 dialog label[hidden] { display:none; }
+
+.care-card textarea { min-height:50px; }
+.cycle-calendar button { min-height:44px; }
+.cycle-calendar .cycle-logged { background:var(--strong); }
+.cycle-calendar .cycle-predicted { border:2px dashed currentColor; }
+.cycle-calendar button:disabled.cycle-predicted { opacity:1; }

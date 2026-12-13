@@ -113,6 +113,8 @@ function moveTask(task, sourceDay) {
 function duplicateTask(task, day) {
   const copy = JSON.parse(JSON.stringify(task));
   delete copy.ledgerId;
+  delete copy.careId;
+  delete copy.careManual;
   copy.done = copy.skipped = copy.started = copy.automatic = false;
   copy.earned = 0;
   if (Array.isArray(copy.subtasks)) for (const item of copy.subtasks) if (item && typeof item === 'object') item.done = false;
