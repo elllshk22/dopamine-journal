@@ -88,3 +88,8 @@ body .home-moods button[aria-pressed=true] { background:var(--strong); }
 .plan-card button+button, .vision-card button+button { margin-inline-start:5px; }
 .plan-card, .plan-card .photo-grid { margin-block:12px; }
 dialog textarea { width:100%; min-height:72px; }
+
+.book-card { overflow-wrap:anywhere; }
+.book-card .photo-grid { max-width:180px; }
+.book-card .photo-grid img { height:180px; object-fit:contain; }
+.book-card blockquote { margin-inline:0; border-inline-start:3px solid var(--strong); padding-inline:10px; white-space:pre-wrap; }

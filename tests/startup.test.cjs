@@ -113,3 +113,20 @@ test('photo loading falls back to browser image decoding and releases temporary 
   `,box);
   assert.deepEqual([...result],['data:image/jpeg;base64,abc',720,360,'blob:local']);
 });
+
+test('reading sessions add only new pages and finish a legacy book exactly once', () => {
+  const box = vm.createContext({});
+  vm.runInContext(source('books-ui.js'),box,{filename:'books-ui.js'});
+  const book = {name:'Тестовая книга',total:'100',page:'80'};
+  box.book = book;
+  assert.equal(vm.runInContext('bookStatus(book)',box),'reading');
+  vm.runInContext("updateReading(book,15,'2026-12-13')",box);
+  assert.equal(book.page,95);
+  assert.throws(() => vm.runInContext("updateReading(book,6,'2026-12-13')",box),/в пределах/);
+  assert.equal(book.page,95);
+  vm.runInContext("updateReading(book,5,'2026-12-14')",box);
+  assert.equal(book.page,100);
+  assert.equal(book.status,'finished');
+  assert.equal(book.finished,'2026-12-14');
+  assert.equal(book.started,'2026-12-13');
+});
