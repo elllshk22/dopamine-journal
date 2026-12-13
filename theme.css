@@ -98,3 +98,20 @@ dialog textarea { width:100%; min-height:72px; }
 .exercise-list fieldset label, dialog fieldset label { flex-wrap:wrap; }
 .hobby-card details p { white-space:pre-wrap; overflow-wrap:anywhere; }
 .hobby-card>button+button { margin-inline-start:5px; }
+
+.food-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); gap:0 10px; align-items:center; }
+.food-fields label, .grocery-row label { flex-wrap:wrap; overflow-wrap:anywhere; }
+.food-fields input:not([type=checkbox]), .food-fields select { width:100%; min-width:0; }
+.recipe-grid, .meal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:12px; }
+.meal-grid section { margin:0; }
+.recipe-card, .meal-dish { overflow-wrap:anywhere; }
+.recipe-card li { margin-block:.3em; }
+.recipe-card button+button { margin-inline-start:5px; }
+.meal-day { padding:14px; }
+.meal-day h3 { margin-top:0; }
+.meal-slot { border-top:1px solid var(--border); padding-block:8px; }
+.meal-slot > button { display:block; margin-top:6px; }
+.meal-dish { background:var(--accent); border-radius:12px; padding:7px; margin:5px 0; }
+.meal-dish p { margin:0; }
+.meal-dish button { padding:5px 8px; }
+dialog label[hidden] { display:none; }
