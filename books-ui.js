@@ -81,18 +81,7 @@ function readingEditor(book) {
       updateReading(book,Number(pages.value),date.value);
       (s.readingLog ??= []).push({bookId:identity(book),bookName:book.name,pages:Number(pages.value),date:date.value,note:note.value.trim()});
       const habit = habits.find(item => item.id === linked.value);
-      if (habit) {
-        s.readingHabit = habit.id;
-        const day = tasks(sessionDay);
-        if (!day.some(task => task.template === habit.id && task.done)) {
-          let task = day.find(item => item.template === habit.id);
-          if (!task) {
-            task = {...automaticTask(habit),automatic:false};
-            day.push(task);
-          }
-          applyTaskStatus(task,'done');
-        }
-      }
+      if (habit) { s.readingHabit = habit.id; completeActivityHabit(habit,sessionDay); }
       save();
       close();
       render();
