@@ -122,3 +122,11 @@ dialog label[hidden] { display:none; }
 .cycle-calendar .cycle-logged { background:var(--strong); }
 .cycle-calendar .cycle-predicted { border:2px dashed currentColor; }
 .cycle-calendar button:disabled.cycle-predicted { opacity:1; }
+
+.finance-operation { overflow-wrap:anywhere; }
+.finance-operation h4 { margin:0; }
+.finance-operation button+button { margin-inline-start:6px; }
+.finance-chart { display:grid; grid-template-columns:80px repeat(2,minmax(0,1fr)); gap:8px; align-items:start; padding-block:6px; }
+.finance-chart small { display:block; }
+.finance-bar { height:7px; border-radius:12px; background:var(--strong); }
+.finance-bar.expense { background:var(--muted); }
